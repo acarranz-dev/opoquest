@@ -56,3 +56,67 @@ export const settings = pgTable("settings", {
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const topicStatus = pgEnum("topic_status", ["pending", "proposed", "reviewed"]);
+
+/** Big block of the syllabus: Part general, Part específica, ACTIC, Psicotècnics. */
+export const subjects = pgTable("subjects", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  ordinal: integer("ordinal").notNull(),
+});
+
+/** A topic (parentId null) or a subtopic (parentId = its topic). */
+export const topics = pgTable(
+  "topics",
+  {
+    id: serial("id").primaryKey(),
+    subjectId: integer("subject_id")
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    parentId: integer("parent_id"),
+    /** Stable code for top-level topics, e.g. "PE-T09". Null for subtopics. */
+    code: text("code").unique(),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    ordinal: integer("ordinal").notNull(),
+    status: topicStatus("status").notNull().default("pending"),
+    generatedWith: text("generated_with"),
+    generatedAt: timestamp("generated_at", { withTimezone: true }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  },
+  (t) => [index("topics_parent_idx").on(t.parentId), index("topics_subject_idx").on(t.subjectId)],
+);
+
+/** Documents a top-level topic is built from. */
+export const topicSources = pgTable(
+  "topic_sources",
+  {
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    /** primary = official guide text used for generation; extra = academy notes, slides… */
+    role: text("role").notNull(),
+  },
+  (t) => [uniqueIndex("topic_sources_pk").on(t.topicId, t.documentId)],
+);
+
+/** Atomic, testable idea of a (sub)topic. Exercises will be tagged with these. */
+export const concepts = pgTable(
+  "concepts",
+  {
+    id: serial("id").primaryKey(),
+    topicId: integer("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    ordinal: integer("ordinal").notNull(),
+    sourceChunkIds: integer("source_chunk_ids").array().notNull().default([]),
+  },
+  (t) => [index("concepts_topic_idx").on(t.topicId)],
+);

@@ -34,8 +34,10 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 
 - [x] Página `/configuracio`: enllaçar amb Claude (clau xifrada) + triar models
 - [ ] Enlazar la clave real (cuenta del amigo en console.anthropic.com)
-- [ ] La IA propone materias → temas → subtemas → conceptos con fuentes
-- [ ] Pantalla para revisar y corregir la estructura
+- [x] Esqueleto fijo del temario (`src/lib/syllabus.ts`): 4 bloques, 39 temas, 234 documentos enlazados (`npm run estructura -- --seed`)
+- [x] Generador IA: resumen, subtemas y conceptos con fragmentos de origen (`npm run estructura -- --topic CODI | --all`, o botón en la web). Estimado: ~7,60 $ con Opus 5.5
+- [ ] Ejecutar la generación (primero 1 tema de prueba, luego todos)
+- [x] Pantalla `/temari` + editor por tema (editar, reordenar, añadir/borrar, marcar revisado; citas a la página del PDF)
 - [ ] Probado por el usuario y aprobado
 
 ## Fase 3 — Ejercicios y tests (prioridad)
@@ -99,7 +101,7 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 
 - Hecho: web publicada en https://opoquest.vercel.app (repo privado acarranz-dev/opoquest + Vercel enlazado). Antes: esqueleto copiado; 396 archivos del material ordenados en `material/` (verificados idénticos al original) y papeles personales en `_PERSONAL/`.
 - Siguiente paso: plan aprobado (`docs/ARQUITECTURA.md`). Empezar Fase 1: crear BD Neon y script de ingesta.
-- Bloqueado por: falta la clave de API de Anthropic (cuenta del amigo) para empezar la Fase 2. `/configuracio` ya permite enlazarla.
+- Bloqueado por: falta enlazar la clave de API (de momento, la cuenta del usuario) en `/configuracio` para lanzar la generación de la Fase 2.
 
 ---
 

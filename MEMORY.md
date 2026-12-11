@@ -78,6 +78,8 @@ plan, `CHECKLIST.md`.
 - **2026-12-11** — Toda la web va protegida con contraseña (HTTP Basic Auth en `src/proxy.ts`; usuario `APP_USER` y contraseña `APP_PASSWORD`, elegidos por el usuario, en Vercel production+preview y en `.env.local`). Si falta en producción, la web devuelve 503 (falla cerrada). Motivo: `/material` muestra el texto de apuntes con derechos de autor y la web era pública.
 - **2026-12-11** — La IA se paga por API (consola de Anthropic), no con la suscripción de claude.ai (no está permitido usarla en apps). La cuenta la crea un amigo del usuario; la clave se pega en `/configuracio` ("Enllaçar amb Claude"), se valida (acceso a modelos + petición mínima a Haiku) y se guarda cifrada con AES-256-GCM (`APP_ENCRYPTION_KEY`) en la tabla `settings`. Motivo: que se pueda enlazar desde la web sin dar a la app permisos sobre Vercel.
 - **2026-12-11** — Modelos por defecto: contenido `claude-opus-5-5`, profesor `claude-haiku-5-5` (mezcla calidad/coste); cambiables en `/configuracio`. Estimación: ~15–20 $ una vez + 1–3 $/mes.
+- **2026-12-11** — Estructura del temario: el esqueleto (bloques, temas y qué documentos forman cada uno) es fijo en `src/lib/syllabus.ts`; la IA solo propone título, resumen, subtemas y conceptos a partir de la guía oficial del tema (si hay varias versiones, la más nueva). Motivo: que una mala pasada de la IA no desordene los temas. ACTIC se agrupa por "Tema N" de los manuales; Psicotècnics por aptitud.
+- **2026-12-11** — De momento se usa la cuenta de Anthropic del usuario ("simularem amb el meu compte"); más adelante, la del amigo.
 - **2026-12-11** — Los documentos personales (`Papers`) van a `_PERSONAL/`, fuera del material: nunca en la app ni en git.
 
 ## Gotchas / particularidades técnicas
@@ -90,6 +92,8 @@ plan, `CHECKLIST.md`.
 - ⚠️ La guía oficial completa (`01_TEMARI/00_GUIA_OFICIAL_COMPLETA`, 608 pág.) es la fuente principal del temario. Algunos temas tienen versión más nueva: Específica T02 (2025) y General T03 (2026); conviven en `oficial/`.
 - ⚠️ En `.vercelignore` las rutas sin `/` delante afectan a cualquier carpeta con ese nombre: `material/` excluía también `src/app/material/` (404 en producción). Usar `/material/`.
 - ⚠️ Cambiar una variable en Vercel: `vercel env update NOMBRE entorno` (`env rm` pide confirmación humana). Los cambios solo se aplican tras un nuevo despliegue.
+- ⚠️ PSI-3 (memòria) y PSI-5 (administrativa) no tienen texto (escaneados): la IA no los puede estructurar; se rellenan a mano en `/temari`.
+- ⚠️ Al editar el temario se conservan los ids de subtemas y conceptos (las preguntas futuras se enlazan a conceptos): no reemplazar en bloque.
 - ⚠️ Si se pierde o cambia `APP_ENCRYPTION_KEY`, la clave de Claude guardada deja de poder descifrarse: hay que volver a enlazarla.
 - ⚠️ En Next 16 `middleware.ts` se llama `proxy.ts` (función `proxy`).
 - ⚠️ Next 16.5 viene con `cacheComponents` activado: toda página que lea la BD necesita un `<Suspense>` o un `loading.tsx` encima, o el build falla ("blocking-prerender-dynamic"). Leer `node_modules/next/dist/docs/` antes de usar APIs de Next.

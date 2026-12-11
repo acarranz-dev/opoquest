@@ -36,7 +36,7 @@ export default async function DocumentPage({ params }: PageProps<"/material/[id]
 
       <ol className="flex flex-col gap-4">
         {parts.map((part) => (
-          <li key={part.id} className="rounded-xl border border-foreground/10 p-4">
+          <li key={part.id} id={`f${part.id}`} className="scroll-mt-6 rounded-xl border border-foreground/10 p-4 target:border-emerald-600 target:bg-emerald-50 dark:target:bg-emerald-900/20">
             <p className="mb-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               {part.page !== null ? `Pàgina ${part.page}` : (part.section ?? "Sense secció")}
             </p>

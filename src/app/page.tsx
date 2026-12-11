@@ -54,6 +54,12 @@ export default function Home() {
         >
           Veure el material carregat →
         </Link>
+        <Link
+          href="/temari"
+          className="w-fit rounded-full border border-emerald-700 px-5 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
+        >
+          Revisar el temari →
+        </Link>
         <Link href="/configuracio" className="w-fit text-sm text-emerald-700 hover:underline dark:text-emerald-400">
           ⚙️ Configuració (enllaçar amb Claude)
         </Link>
