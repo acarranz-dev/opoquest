@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Password-protects the whole site with HTTP Basic Auth (any user name, password
- * in APP_PASSWORD). Fails closed in production if APP_PASSWORD is missing, so the
+ * Password-protects the whole site with HTTP Basic Auth (user in APP_USER, password
+ * in APP_PASSWORD; if APP_USER is unset any user name is accepted). Fails closed in production if APP_PASSWORD is missing, so the
  * study material is never exposed by accident. Open in local development when unset.
  */
 export function proxy(request: NextRequest) {
@@ -22,8 +22,14 @@ export function proxy(request: NextRequest) {
     } catch {
       // malformed header: fall through to the challenge
     }
-    const given = decoded.slice(decoded.indexOf(":") + 1);
-    if (safeEqual(given, password)) return NextResponse.next();
+    const sep = decoded.indexOf(":");
+    const user = decoded.slice(0, sep);
+    const given = decoded.slice(sep + 1);
+    const expectedUser = process.env.APP_USER;
+    const userOk = expectedUser ? safeEqual(user, expectedUser) : true;
+    // evaluate both before branching so timing does not reveal which one failed
+    const passOk = safeEqual(given, password);
+    if (sep >= 0 && userOk && passOk) return NextResponse.next();
   }
 
   return new NextResponse("Cal contrasenya", {
