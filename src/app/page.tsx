@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type Unit = {
   title: string;
   detail: string;
@@ -46,6 +48,12 @@ export default function Home() {
           Tot el temari ordenat per unitats i un assistent que farà de professor: t&apos;explica, et
           resol dubtes i et posa a prova.
         </p>
+        <Link
+          href="/material"
+          className="w-fit rounded-full bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+        >
+          Veure el material carregat →
+        </Link>
       </header>
 
       <section aria-labelledby="units" className="flex flex-col gap-5">

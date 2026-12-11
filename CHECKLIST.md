@@ -20,22 +20,57 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 - [x] Proyecto en Vercel enlazado (despliega solo con cada push a `main`)
 - [ ] Probado por el usuario y aprobado
 
-## Fase 1 — [Funcionalidad principal]
+## Fase 1 — Ingesta del material
 
-> Una fase = un bloque de valor que el usuario pueda probar y ver funcionando.
+- [x] Base de datos Postgres (Neon) creada y conectada (local + Vercel): `opoquest-db`, Frankfurt, plan gratuito
+- [x] Esquema inicial con Drizzle (`documents`, `chunks`)
+- [x] Script de ingesta: recorre `material/`, PDF/DOCX/TXT/MD, texto por página/sección, hash, marca `needs_ocr` (cargado: 303 docs, 5.966 fragmentos, 49 sin texto, 0 errores; recarga sin cambios = 0 reprocesados)
+- [x] Pantalla que lista documentos y deja ver sus fragmentos (`/material`, `/material/[id]`; compila, falta probar con datos)
+- [x] Psicotècnics: sin OCR; ficha del test aptitudinal + banco propio de preguntas
+- [x] Probado por el usuario y aprobado
 
-- [ ] [Tarea]
-- [ ] [Tarea]
+## Fase 2 — Estructura de temas
+
+- [ ] Decidir modelo de Claude en tiempo de ejecución y configurar la clave
+- [ ] La IA propone materias → temas → subtemas → conceptos con fuentes
+- [ ] Pantalla para revisar y corregir la estructura
 - [ ] Probado por el usuario y aprobado
 
-## Fase 2 — [Funcionalidad principal]
+## Fase 3 — Ejercicios y tests (prioridad)
 
-- [ ] [Tarea]
-- [ ] [Tarea]
+- [ ] Importar exámenes reales (01/20, 01/24) con sus plantillas, ligados a temas y conceptos
+- [ ] Generar ejercicios por tema (test, completar, desarrollo, caso) con respuesta, explicación, fragmento y conceptos
+- [ ] Filtro de calidad automático + botón "reportar pregunta"
+- [ ] Hacer tests (por tema, concepto, mezclado) y guardar cada respuesta (acierto, tiempo, fecha)
 - [ ] Probado por el usuario y aprobado
 
-> Duplicar el bloque de fase tantas veces como haga falta (Fase 3, 4, 5…).
-> Cada fase nueva se acuerda con el usuario antes de añadirla.
+## Fase 4 — Conceptos y fallos recurrentes
+
+- [ ] Nivel por concepto y detección de fallos recurrentes
+- [ ] "Els meus errors" + test "solo mis errores"
+- [ ] Refuerzo: más preguntas, más fáciles, con explicación; generación de nuevas desde los fallos
+- [ ] Probado por el usuario y aprobado
+
+## Fase 5 — Plan de estudio en el tiempo
+
+- [ ] Fecha de examen + horas/semana + test diagnóstico
+- [ ] Reparto del temario y pantalla "Avui"
+- [ ] Ajustes del alumno (reordenar, posponer, marcar sabido, cambiar proporciones)
+- [ ] Probado por el usuario y aprobado
+
+## Fase 6 — Apuntes y profesor
+
+- [ ] Apuntes por tema con citas, marcando lo externo
+- [ ] Chat profesor por tema que recuerda los conceptos fallados
+- [ ] Probado por el usuario y aprobado
+
+## Fase 7 — Repasos, simulacros y panel
+
+- [ ] Repasos espaciados (1, 3, 7, 14, 30 días) y estados de tema
+- [ ] Simulacro semanal con formato real
+- [ ] Informe semanal del profesor
+- [ ] Panel de progreso
+- [ ] Probado por el usuario y aprobado
 
 ## Deuda técnica conocida (no olvidar)
 
@@ -60,9 +95,9 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 
 ### Estado 2026-12-11
 
-- Hecho: esqueleto copiado; 396 archivos del material ordenados en `material/` (verificados idénticos al original) y papeles personales en `_PERSONAL/`.
-- Siguiente paso: que el usuario pruebe la portada publicada; después definir la Fase 1 (asistente profesor, chatbot, tests).
-- Bloqueado por: decisión del usuario sobre el alcance de la app.
+- Hecho: web publicada en https://opoquest.vercel.app (repo privado acarranz-dev/opoquest + Vercel enlazado). Antes: esqueleto copiado; 396 archivos del material ordenados en `material/` (verificados idénticos al original) y papeles personales en `_PERSONAL/`.
+- Siguiente paso: plan aprobado (`docs/ARQUITECTURA.md`). Empezar Fase 1: crear BD Neon y script de ingesta.
+- Bloqueado por: nada. Fase 1 aprobada; modelo de progreso del alumno aprobado (`docs/ARQUITECTURA.md`). Siguiente: Fase 2.
 
 ---
 

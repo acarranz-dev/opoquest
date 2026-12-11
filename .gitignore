@@ -45,3 +45,4 @@ next-env.d.ts
 /_PERSONAL/
 # file-by-file plan lists personal document names
 /scripts/plan_organitzacio.json
+!.env.example

@@ -143,5 +143,6 @@ La memoria del proyecto son **los documentos del repo**, y su jerarquía manda:
 - **`MEMORY.md`** — decisiones, contexto y particularidades técnicas. Todo lo
   que no se deduce del código.
 - **`CHECKLIST.md`** — plan de construcción por fases, con estado.
+- **`docs/ARQUITECTURA.md`** — plan técnico, modelo de datos y fases.
 - **`material/INDEX.md`** — índice del material de estudio (local, no está en git).
 - **`AGENTS.md`** — avisos de Next.js 16 (generado por Next, no tocar).

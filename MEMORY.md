@@ -13,7 +13,7 @@ plan, `CHECKLIST.md`.
 
 - **Carpeta:** `~/projects/opoquest/`
 - **Repo:** `https://github.com/acarranz-dev/opoquest` (privado), rama **`main`**
-- **Dónde está publicado:** Vercel, proyecto `opoquest` (equipo andreucarranzagibert-4737's projects); despliega solo con cada push a `main`
+- **Dónde está publicado:** https://opoquest.vercel.app — Vercel, proyecto `opoquest` (equipo andreucarranzagibert-4737's projects); despliega solo con cada push a `main`
 - Sin commitear (recrear en cada máquina): `.env`, `node_modules/`, `.next/`,
   **`material/`** (PDFs, ~507 MB; original en `Escritorio/OPOS AGENT RURAL`) y
   **`_PERSONAL/`** (documentos personales).
@@ -39,8 +39,8 @@ plan, `CHECKLIST.md`.
 |-------|-----------|---------|--------|
 | Interfaz (lo que se ve) | Next.js 16 + React 19 + Tailwind 4 (TypeScript) | Es lo que usa el usuario en sus otras webs y encaja directo con Vercel | montado (portada) |
 | Lógica / servidor | Next.js (rutas de servidor) | Mismo proyecto, sin servidor aparte | por montar |
-| Base de datos | [por decidir / no hace falta] | | por decidir |
-| APIs externas | [por decidir / ninguna] | | por decidir |
+| Base de datos | Postgres (Neon vía Vercel) + Drizzle ORM — recurso `opoquest-db`, Frankfurt, plan gratuito | La ingesta corre en local y la app en Vercel: las dos necesitan la misma BD | montado |
+| APIs externas | Claude API (`@anthropic-ai/sdk`); modelo por variable de entorno (`AI_MODEL_CONTENT`, `AI_MODEL_TUTOR`) | Recomendado `claude-opus-5-5` en ambos; pendiente de decisión | por montar |
 | Dónde se publica | Vercel enlazado a GitHub | Despliegue automático en cada push | montado |
 
 > ⚠️ Antes de escribir código, **confirmar estas elecciones con el usuario** y
@@ -52,6 +52,8 @@ plan, `CHECKLIST.md`.
 > desarrollo **lo arranca siempre el usuario a mano**.
 
 - Instalar dependencias: `npm install`
+- Variables: `npx vercel env pull .env.local` (trae `DATABASE_URL`); plantilla en `.env.example`
+- Crear/actualizar tablas: `npm run db:push` · Cargar material: `npm run ingest` (`-- --dry-run` para probar sin BD)
 - Arrancar en local: `npm run dev` → se ve en `http://localhost:3000`
 - Probar que nada se ha roto: `npm run lint && npm run build`
 
@@ -64,8 +66,15 @@ plan, `CHECKLIST.md`.
 - **2026-12-11** — Se usa el esqueleto propio (CLAUDE/MEMORY/CHECKLIST) y no OpenSpec. Motivo: OpenSpec duplica lo que ya cubre la plantilla y añade papeleo para un proyecto de una persona.
 - **2026-12-11** — El material de estudio (copiado de `Escritorio/OPOS AGENT RURAL`, que se conserva como original) se ordena en `material/` por unidades de estudio: `00_CONVOCATORIA`, `01_TEMARI` (guía oficial completa, parte general, parte específica, ACTIC, psicotècnics), `02_EXAMENS`, `03_DERIVATS`, `_DUPLICATS`. Índice en `material/INDEX.md`; reparto archivo a archivo en `scripts/plan_organitzacio.json`. Motivo: que la futura app pueda leer el material por unidad.
 - **2026-12-11** — Cada tema se divide en `oficial/` (extracto de la guía oficial), `apunts/` (academia) y `presentacions/` (diapositivas/resúmenes). Los duplicados exactos se apartan a `_DUPLICATS/`, no se borran.
+- **2026-12-11** — Vercel: el conector MCP de Vercel da 403 al crear/listar proyectos; se usa la CLI (`npx vercel`), que sí tiene sesión. `vercel link` crea `.env.local` con un token OIDC (ignorado por git).
 - **2026-12-11** — Stack: Next.js 16 + Tailwind 4, publicado en Vercel desde un repo privado de GitHub. Motivo: mismo stack que los otros proyectos del usuario.
 - **2026-12-11** — Textos de la web en catalán (provisional, pendiente de confirmar). Motivo: el temario y el examen son en catalán.
+- **2026-12-11** — Plan técnico aprobado: ver `docs/ARQUITECTURA.md` (ingesta → estructura revisada por el usuario → apuntes → ejercicios con filtro de calidad → tests → profesor → adaptativo). Motivo: especificación del usuario.
+- **2026-12-11** — Un solo usuario de momento, sin login; las tablas ya llevan `user_id`. Motivo: decisión del usuario.
+- **2026-12-11** — La ingesta es un script local (el material no sale del ordenador; solo el texto va a la BD). Motivo: 507 MB de PDFs, no caben ni deben ir a Vercel.
+- **2026-12-11** — El profesor usa el material completo del tema como contexto (con citas y caché), sin búsqueda vectorial al principio. Motivo: más simple y fiable; un tema cabe en el contexto.
+- **2026-12-11** — No se hace OCR de los psicotècnics escaneados (decisión del usuario). En su lugar: ficha de estructura del test aptitudinal (`material/01_TEMARI/PSICOTECNICS/00_ORIENTACIONS/estructura_test_aptitudinal.md`) y banco propio de 29 preguntas con solución (`material/03_DERIVATS/psicotecnics_propis/banc_psicotecnics.md`). Motivo: no existe modelo oficial gratuito; el material comercial no se puede copiar.
+- **2026-12-11** — Modelo de progreso del alumno aprobado (ver `docs/ARQUITECTURA.md` → "Cómo avanza el alumno"): motor de reglas decide el día a día, la IA enseña; estados de tema con repasos a 1/3/7/14/30 días; seguimiento por concepto; plan atado a fecha de examen. Prioridades del usuario: generar tests y ejercicios, repartir el temario en el tiempo, retener conceptos y fallos recurrentes. **El alumno siempre puede ajustar** lo que propone la app. Las fases se reordenan para poner los ejercicios primero.
 - **2026-12-11** — Los documentos personales (`Papers`) van a `_PERSONAL/`, fuera del material: nunca en la app ni en git.
 
 ## Gotchas / particularidades técnicas
@@ -76,6 +85,11 @@ plan, `CHECKLIST.md`.
 > no perderla dos veces.
 
 - ⚠️ La guía oficial completa (`01_TEMARI/00_GUIA_OFICIAL_COMPLETA`, 608 pág.) es la fuente principal del temario. Algunos temas tienen versión más nueva: Específica T02 (2025) y General T03 (2026); conviven en `oficial/`.
+- ⚠️ Next 16.5 viene con `cacheComponents` activado: toda página que lea la BD necesita un `<Suspense>` o un `loading.tsx` encima, o el build falla ("blocking-prerender-dynamic"). Leer `node_modules/next/dist/docs/` antes de usar APIs de Next.
+- ⚠️ 49 PDFs no tienen texto extraíble (marcados `needs_ocr`): casi todos psicotècnics (memoria, administratives, raonament), más `T06/apunts/Tema 6 PROTECCIÓ DELS ANIMALS 2.pdf` y una hoja de mates. Quedan para la fase de OCR.
+- ⚠️ El material cargado son ~6,7 millones de caracteres (≈1,8 M tokens) en 5.966 fragmentos: útil para estimar costes de IA.
+- ⚠️ `vercel integration add neon` sobrescribe `.env.local` con muchas variables (incluidas claves AWS de Neon): `.env*` está en `.gitignore`, no se sube nunca.
+- ⚠️ La ingesta tarda ~2 min contra la BD (~75 s en seco) en procesar todo; si un archivo no cambia (mismo sha256) no se reprocesa.
 - ⚠️ Los exámenes de la convocatoria 02/09 son de **agent major** (otra categoría), no de escala básica.
 - ⚠️ `material/` pesa ~507 MB de PDFs: no debe ir a git (añadir a `.gitignore` cuando se inicialice el repo).
 
@@ -88,4 +102,5 @@ plan, `CHECKLIST.md`.
 ## Pendiente de decidir (preguntar al usuario)
 
 - ¿Idioma de la web: catalán o castellano?
-- Qué hace exactamente la app (asistente profesor, chatbot, tests…) y con qué tecnologías.
+- Qué modelo de Claude llama la app en tiempo de ejecución (recomendado `claude-opus-5-5`; alternativa barata para el chat: `claude-haiku-5-5`).
+- Crear la base de datos Neon en Vercel (requiere aceptar la integración en el panel).
