@@ -12,6 +12,7 @@
     "db:studio": "node --env-file-if-exists=.env.local ./node_modules/drizzle-kit/bin.cjs studio"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
     "mammoth": "^1.13.1",

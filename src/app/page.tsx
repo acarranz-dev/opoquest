@@ -54,6 +54,9 @@ export default function Home() {
         >
           Veure el material carregat →
         </Link>
+        <Link href="/configuracio" className="w-fit text-sm text-emerald-700 hover:underline dark:text-emerald-400">
+          ⚙️ Configuració (enllaçar amb Claude)
+        </Link>
       </header>
 
       <section aria-labelledby="units" className="flex flex-col gap-5">

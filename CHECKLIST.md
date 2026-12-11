@@ -32,7 +32,8 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 
 ## Fase 2 — Estructura de temas
 
-- [ ] Decidir modelo de Claude en tiempo de ejecución y configurar la clave
+- [x] Página `/configuracio`: enllaçar amb Claude (clau xifrada) + triar models
+- [ ] Enlazar la clave real (cuenta del amigo en console.anthropic.com)
 - [ ] La IA propone materias → temas → subtemas → conceptos con fuentes
 - [ ] Pantalla para revisar y corregir la estructura
 - [ ] Probado por el usuario y aprobado
@@ -98,7 +99,7 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 
 - Hecho: web publicada en https://opoquest.vercel.app (repo privado acarranz-dev/opoquest + Vercel enlazado). Antes: esqueleto copiado; 396 archivos del material ordenados en `material/` (verificados idénticos al original) y papeles personales en `_PERSONAL/`.
 - Siguiente paso: plan aprobado (`docs/ARQUITECTURA.md`). Empezar Fase 1: crear BD Neon y script de ingesta.
-- Bloqueado por: nada. Fase 1 aprobada; modelo de progreso del alumno aprobado (`docs/ARQUITECTURA.md`). Siguiente: Fase 2.
+- Bloqueado por: falta la clave de API de Anthropic (cuenta del amigo) para empezar la Fase 2. `/configuracio` ya permite enlazarla.
 
 ---
 

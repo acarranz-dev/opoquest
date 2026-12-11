@@ -49,3 +49,10 @@ export const chunks = pgTable(
   },
   (t) => [index("chunks_document_idx").on(t.documentId, t.ordinal)],
 );
+
+/** App-wide key/value settings (e.g. the encrypted Claude API key and chosen models). */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

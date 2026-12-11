@@ -40,7 +40,7 @@ plan, `CHECKLIST.md`.
 | Interfaz (lo que se ve) | Next.js 16 + React 19 + Tailwind 4 (TypeScript) | Es lo que usa el usuario en sus otras webs y encaja directo con Vercel | montado (portada) |
 | Lógica / servidor | Next.js (rutas de servidor) | Mismo proyecto, sin servidor aparte | por montar |
 | Base de datos | Postgres (Neon vía Vercel) + Drizzle ORM — recurso `opoquest-db`, Frankfurt, plan gratuito | La ingesta corre en local y la app en Vercel: las dos necesitan la misma BD | montado |
-| APIs externas | Claude API (`@anthropic-ai/sdk`); modelo por variable de entorno (`AI_MODEL_CONTENT`, `AI_MODEL_TUTOR`) | Recomendado `claude-opus-5-5` en ambos; pendiente de decisión | por montar |
+| APIs externas | Claude API (`@anthropic-ai/sdk`), pago por uso en console.anthropic.com. Clave enlazada desde `/configuracio` (cifrada en la BD); modelos elegibles allí | Una suscripción de claude.ai no sirve para la API; los planes Max/Team traen créditos de API enlazables a la consola | montado (falta clave) |
 | Dónde se publica | Vercel enlazado a GitHub | Despliegue automático en cada push | montado |
 
 > ⚠️ Antes de escribir código, **confirmar estas elecciones con el usuario** y
@@ -76,6 +76,8 @@ plan, `CHECKLIST.md`.
 - **2026-12-11** — No se hace OCR de los psicotècnics escaneados (decisión del usuario). En su lugar: ficha de estructura del test aptitudinal (`material/01_TEMARI/PSICOTECNICS/00_ORIENTACIONS/estructura_test_aptitudinal.md`) y banco propio de 29 preguntas con solución (`material/03_DERIVATS/psicotecnics_propis/banc_psicotecnics.md`). Motivo: no existe modelo oficial gratuito; el material comercial no se puede copiar.
 - **2026-12-11** — Modelo de progreso del alumno aprobado (ver `docs/ARQUITECTURA.md` → "Cómo avanza el alumno"): motor de reglas decide el día a día, la IA enseña; estados de tema con repasos a 1/3/7/14/30 días; seguimiento por concepto; plan atado a fecha de examen. Prioridades del usuario: generar tests y ejercicios, repartir el temario en el tiempo, retener conceptos y fallos recurrentes. **El alumno siempre puede ajustar** lo que propone la app. Las fases se reordenan para poner los ejercicios primero.
 - **2026-12-11** — Toda la web va protegida con contraseña (HTTP Basic Auth en `src/proxy.ts`; usuario `APP_USER` y contraseña `APP_PASSWORD`, elegidos por el usuario, en Vercel production+preview y en `.env.local`). Si falta en producción, la web devuelve 503 (falla cerrada). Motivo: `/material` muestra el texto de apuntes con derechos de autor y la web era pública.
+- **2026-12-11** — La IA se paga por API (consola de Anthropic), no con la suscripción de claude.ai (no está permitido usarla en apps). La cuenta la crea un amigo del usuario; la clave se pega en `/configuracio` ("Enllaçar amb Claude"), se valida (acceso a modelos + petición mínima a Haiku) y se guarda cifrada con AES-256-GCM (`APP_ENCRYPTION_KEY`) en la tabla `settings`. Motivo: que se pueda enlazar desde la web sin dar a la app permisos sobre Vercel.
+- **2026-12-11** — Modelos por defecto: contenido `claude-opus-5-5`, profesor `claude-haiku-5-5` (mezcla calidad/coste); cambiables en `/configuracio`. Estimación: ~15–20 $ una vez + 1–3 $/mes.
 - **2026-12-11** — Los documentos personales (`Papers`) van a `_PERSONAL/`, fuera del material: nunca en la app ni en git.
 
 ## Gotchas / particularidades técnicas
@@ -88,6 +90,7 @@ plan, `CHECKLIST.md`.
 - ⚠️ La guía oficial completa (`01_TEMARI/00_GUIA_OFICIAL_COMPLETA`, 608 pág.) es la fuente principal del temario. Algunos temas tienen versión más nueva: Específica T02 (2025) y General T03 (2026); conviven en `oficial/`.
 - ⚠️ En `.vercelignore` las rutas sin `/` delante afectan a cualquier carpeta con ese nombre: `material/` excluía también `src/app/material/` (404 en producción). Usar `/material/`.
 - ⚠️ Cambiar una variable en Vercel: `vercel env update NOMBRE entorno` (`env rm` pide confirmación humana). Los cambios solo se aplican tras un nuevo despliegue.
+- ⚠️ Si se pierde o cambia `APP_ENCRYPTION_KEY`, la clave de Claude guardada deja de poder descifrarse: hay que volver a enlazarla.
 - ⚠️ En Next 16 `middleware.ts` se llama `proxy.ts` (función `proxy`).
 - ⚠️ Next 16.5 viene con `cacheComponents` activado: toda página que lea la BD necesita un `<Suspense>` o un `loading.tsx` encima, o el build falla ("blocking-prerender-dynamic"). Leer `node_modules/next/dist/docs/` antes de usar APIs de Next.
 - ⚠️ 49 PDFs no tienen texto extraíble (marcados `needs_ocr`): casi todos psicotècnics (memoria, administratives, raonament), más `T06/apunts/Tema 6 PROTECCIÓ DELS ANIMALS 2.pdf` y una hoja de mates. Quedan para la fase de OCR.
@@ -106,5 +109,4 @@ plan, `CHECKLIST.md`.
 ## Pendiente de decidir (preguntar al usuario)
 
 - ¿Idioma de la web: catalán o castellano?
-- Qué modelo de Claude llama la app en tiempo de ejecución (recomendado `claude-opus-5-5`; alternativa barata para el chat: `claude-haiku-5-5`).
-- Crear la base de datos Neon en Vercel (requiere aceptar la integración en el panel).
+- Si el amigo coge plan Max (créditos de API incluidos) o paga la API directamente.
