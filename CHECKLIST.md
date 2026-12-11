@@ -36,7 +36,10 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 - [ ] Enlazar la clave real (cuenta del amigo en console.anthropic.com)
 - [x] Esqueleto fijo del temario (`src/lib/syllabus.ts`): 4 bloques, 39 temas, 234 documentos enlazados (`npm run estructura -- --seed`)
 - [x] Generador IA: resumen, subtemas y conceptos con fragmentos de origen (`npm run estructura -- --topic CODI | --all`, o botón en la web). Estimado: ~7,60 $ con Opus 5.5
-- [ ] Ejecutar la generación (primero 1 tema de prueba, luego todos)
+- [x] Tema de prueba PE-T09 generado desde Claude Code (suscripción, sin coste de API): 8 subtemas, 47 conceptos
+- [ ] Revisar PE-T09 en `/temari` y decidir si se generan los demás igual
+- [x] Generar el resto de temas: PG-T00–T04 y PE-T01–T21 con estructura (contrastada con las preguntas de examen de cada tema)
+- [ ] Estructura de ACTIC 1–8 y Psicotècnics 1, 2, 4 (pendiente; PSI-3 y PSI-5 son escaneados, a mano)
 - [x] Pantalla `/temari` + editor por tema (editar, reordenar, añadir/borrar, marcar revisado; citas a la página del PDF)
 - [ ] Probado por el usuario y aprobado
 
@@ -55,11 +58,17 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 - [ ] Refuerzo: más preguntas, más fáciles, con explicación; generación de nuevas desde los fallos
 - [ ] Probado por el usuario y aprobado
 
-## Fase 5 — Plan de estudio en el tiempo
+## Fase 5 — Plan de estudio en el tiempo (adelantada, 2026-12-11)
 
-- [ ] Fecha de examen + horas/semana + test diagnóstico
-- [ ] Reparto del temario y pantalla "Avui"
-- [ ] Ajustes del alumno (reordenar, posponer, marcar sabido, cambiar proporciones)
+- [x] Pantalla `/pla`: fecha de examen + horas/semana + días de estudio
+- [x] Reparto con reglas (`src/lib/planner.ts`): peso por tamaño del material, último 20 % de días para repaso y simulacros
+- [x] La IA (modelo "Generar contingut") decide orden y prioridad de los temas y escribe la estrategia (`src/lib/plan.ts`); sin clave, solo reglas
+- [x] Vista "Avui" (temas y subtemas del día), calendario por semanas, marcar hecho
+- [x] Ajustes: cambiar fecha/horas/días (mantiene lo hecho), "Reorganitzar des d'avui", plan nuevo
+- [ ] Test diagnóstico (necesita las preguntas de la Fase 3)
+- [ ] Ajustes finos: reordenar a mano, posponer un día, marcar tema como sabido
+- [x] Modo local Windows + IA con suscripción (Claude Code) probado: plan con IA en 24 s
+- [ ] Probar en el portátil del amigo
 - [ ] Probado por el usuario y aprobado
 
 ## Fase 6 — Apuntes y profesor

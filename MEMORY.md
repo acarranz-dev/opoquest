@@ -80,6 +80,8 @@ plan, `CHECKLIST.md`.
 - **2026-12-11** — Modelos por defecto: contenido `claude-opus-5-5`, profesor `claude-haiku-5-5` (mezcla calidad/coste); cambiables en `/configuracio`. Estimación: ~15–20 $ una vez + 1–3 $/mes.
 - **2026-12-11** — Estructura del temario: el esqueleto (bloques, temas y qué documentos forman cada uno) es fijo en `src/lib/syllabus.ts`; la IA solo propone título, resumen, subtemas y conceptos a partir de la guía oficial del tema (si hay varias versiones, la más nueva). Motivo: que una mala pasada de la IA no desordene los temas. ACTIC se agrupa por "Tema N" de los manuales; Psicotècnics por aptitud.
 - **2026-12-11** — De momento se usa la cuenta de Anthropic del usuario ("simularem amb el meu compte"); más adelante, la del amigo.
+- **2026-12-11** — Mientras no haya clave de API, la estructura de cada tema la genera Claude Code con la suscripción del usuario: `npm run estructura -- --dump CODI fitxer` saca el material, se escribe la propuesta en JSON y se carga con `--import CODI fitxer.json`. Mismo formato que la IA de la web.
+- **2026-12-11** — Plan de estudio (Fase 5) adelantado a los tests, a petición del usuario ("primero pondrá cuándo es el examen y debe preparar un plan de estudio"). Reparto de días con **reglas** (`src/lib/planner.ts`, gratis y fiable) y la **IA** decide orden + prioridad (alta/normal/baixa) de cada tema y escribe la estrategia (`src/lib/plan.ts`). Tablas `study_plans` (solo se guarda el último) y `plan_sessions`. Sin clave de API el plan se hace solo con reglas.
 - **2026-12-11** — Los documentos personales (`Papers`) van a `_PERSONAL/`, fuera del material: nunca en la app ni en git.
 
 ## Gotchas / particularidades técnicas
@@ -114,3 +116,4 @@ plan, `CHECKLIST.md`.
 
 - ¿Idioma de la web: catalán o castellano?
 - Si el amigo coge plan Max (créditos de API incluidos) o paga la API directamente.
+- **2026-12-11** — Cambio: el amigo usa la app **en su portátil Windows (modo local)** con su **suscripción Pro** vía Claude Code (`claude -p`), no API. `OPOQUEST_LOCAL=1` → BD PGlite en `dades/db`, sin contraseña, IA por `src/lib/claude-cli.ts`. Arranque: `OpoQuest.bat`. Temario: `npm run local:export` → `dades/temari.json.gz` (nunca a git) que carga `npm run local:setup`. Al cambiar el esquema: `npx drizzle-kit generate` (migraciones en `drizzle/`). Guía: `docs/INSTALAR_WINDOWS.md`. La web de Vercel sigue igual.

@@ -10,10 +10,13 @@
     "ingest": "node --env-file-if-exists=.env.local --import tsx scripts/ingest.ts",
     "db:push": "node --env-file-if-exists=.env.local ./node_modules/drizzle-kit/bin.cjs push",
     "db:studio": "node --env-file-if-exists=.env.local ./node_modules/drizzle-kit/bin.cjs studio",
-    "estructura": "node --env-file-if-exists=.env.local --import tsx scripts/estructura.ts"
+    "estructura": "node --env-file-if-exists=.env.local --import tsx scripts/estructura.ts",
+    "local:export": "node --env-file-if-exists=.env.local --import tsx scripts/local.ts export",
+    "local:setup": "node --import tsx scripts/local.ts setup"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@electric-sql/pglite": "^0.6.3",
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
     "mammoth": "^1.13.1",

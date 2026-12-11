@@ -6,8 +6,11 @@
  *   npm run estructura -- --topic PE-T09    # AI proposal for one topic
  *   npm run estructura -- --all             # AI proposal for every pending/proposed topic
  *   add --force to regenerate topics already marked as reviewed
+ *   npm run estructura -- --dump PE-T09 fitxer.txt          # material of a topic, as the AI sees it
+ *   npm run estructura -- --import PE-T09 proposta.json [--by nom]  # store a proposal made outside the app
  */
-import { allTopicCodes, generateTopicStructure, seedSyllabus } from "../src/lib/structure";
+import { readFile, writeFile } from "node:fs/promises";
+import { allTopicCodes, generateTopicStructure, importProposal, seedSyllabus, topicMaterial } from "../src/lib/structure";
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(name);
@@ -51,6 +54,20 @@ async function main() {
     return;
   }
   if (flag("--estimate")) return estimate();
+  if (flag("--dump")) {
+    const [code, file] = [value("--dump"), args[args.indexOf("--dump") + 2]];
+    const text = await topicMaterial(code);
+    await writeFile(file, text);
+    console.log(`${code}: ${text.length} caràcters → ${file}`);
+    return;
+  }
+  if (flag("--import")) {
+    const [code, file] = [value("--import"), args[args.indexOf("--import") + 2]];
+    const by = flag("--by") ? value("--by") : "claude-code";
+    const r = await importProposal(code, JSON.parse(await readFile(file, "utf8")), by);
+    console.log(`${code}: ${r.subtopics} subtemes, ${r.concepts} conceptes importats`);
+    return;
+  }
 
   const codes = flag("--all") ? await allTopicCodes() : flag("--topic") ? [value("--topic")] : [];
   if (!codes.length) {

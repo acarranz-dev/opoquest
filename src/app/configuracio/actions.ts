@@ -2,8 +2,11 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { refresh } from "next/cache";
-import { getAiConfig, isModelId, keyHint, SETTING_KEYS } from "@/lib/ai";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { checkClaudeCode, getAiConfig, isModelId, keyHint, SETTING_KEYS } from "@/lib/ai";
 import { encrypt } from "@/lib/crypto";
+import { SKIP_CLAUDE_COOKIE } from "@/lib/require-claude";
 import { deleteSettings, setSetting } from "@/lib/settings";
 
 export type ActionState = { ok: boolean; message: string } | null;
@@ -52,6 +55,7 @@ export async function linkClaude(_prev: ActionState, formData: FormData): Promis
   await setSetting(SETTING_KEYS.apiKey, encrypt(apiKey));
   await setSetting(SETTING_KEYS.apiKeyHint, keyHint(apiKey));
   await setSetting(SETTING_KEYS.linkedAt, new Date().toISOString());
+  (await cookies()).delete(SKIP_CLAUDE_COOKIE);
   refresh();
   return { ok: true, message: "Claude enllaçat correctament." };
 }
@@ -71,4 +75,25 @@ export async function saveModels(_prev: ActionState, formData: FormData): Promis
   await setSetting(SETTING_KEYS.modelTutor, tutor);
   refresh();
   return { ok: true, message: "Models desats." };
+}
+
+/** Lets the student use the app without AI for a week before asking again. */
+export async function skipClaude(): Promise<void> {
+  (await cookies()).set(SKIP_CLAUDE_COOKIE, "1", { maxAge: 7 * 24 * 3600, httpOnly: true, sameSite: "lax", path: "/" });
+  redirect("/pla");
+}
+
+/** Local mode: checks Claude Code with the student's subscription and remembers it worked. */
+export async function linkClaudeCode(_prev: ActionState): Promise<ActionState> {
+  const result = await checkClaudeCode();
+  if (!result.ok) return { ok: false, message: result.error };
+  await setSetting(SETTING_KEYS.claudeCodeLinkedAt, new Date().toISOString());
+  (await cookies()).delete(SKIP_CLAUDE_COOKIE);
+  refresh();
+  return { ok: true, message: "Claude enllaçat correctament amb la teva subscripció." };
+}
+
+export async function unlinkClaudeCode(): Promise<void> {
+  await deleteSettings([SETTING_KEYS.claudeCodeLinkedAt]);
+  refresh();
 }

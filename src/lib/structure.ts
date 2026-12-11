@@ -1,8 +1,7 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getDb, schema } from "@/db";
-import { getAiConfig, getAnthropic } from "@/lib/ai";
+import { generateJson, getAiConfig } from "@/lib/ai";
 import { newestOfficial, SYLLABUS } from "@/lib/syllabus";
 
 const { documents, chunks, subjects, topics, topicSources, concepts } = schema;
@@ -114,44 +113,47 @@ export async function generateTopicStructure(
     .orderBy(asc(documents.path), asc(chunks.ordinal));
   if (!parts.length) return { skipped: "els documents no tenen text extraïble" };
 
-  const material = parts
-    .map((p) => {
-      const where = p.page !== null ? `pàg. ${p.page}` : (p.section ?? "");
-      const doc = p.path.slice(p.path.lastIndexOf("/") + 1);
-      return `<fragment id="${p.id}" document="${doc}" lloc="${where}">\n${p.text}\n</fragment>`;
-    })
-    .join("\n");
+  const material = formatMaterial(parts);
 
   const { contentModel } = await getAiConfig();
-  const client = await getAnthropic();
-  const response = await client.messages.parse({
+  const result = await generateJson({
     model: contentModel,
-    max_tokens: 16000,
+    maxTokens: 16000,
+    effort: "high",
     system: SYSTEM,
-    output_config: { effort: "high", format: zodOutputFormat(StructureSchema) },
-    messages: [
-      {
-        role: "user",
-        content: `Tema: ${topic.code} — ${topic.title}\n\n<material>\n${material}\n</material>\n\nProposa l'estructura d'estudi d'aquest tema.`,
-      },
-    ],
+    schema: StructureSchema,
+    prompt: `Tema: ${topic.code} — ${topic.title}\n\n<material>\n${material}\n</material>\n\nProposa l'estructura d'estudi d'aquest tema.`,
   });
-
-  if (response.stop_reason === "refusal") return { skipped: "el model ha rebutjat la petició" };
-  if (response.stop_reason === "max_tokens") return { skipped: "resposta tallada (max_tokens)" };
-  const proposal = response.parsed_output;
-  if (!proposal) return { skipped: "la resposta no tenia el format esperat" };
+  if (!result.ok) return { skipped: result.error };
+  const proposal = result.data;
 
   const validIds = new Set(parts.map((p) => p.id));
   const [inPrice, outPrice] = PRICES[contentModel] ?? [0, 0];
-  const u = response.usage;
-  const usage: Usage = {
-    input: u.input_tokens,
-    output: u.output_tokens,
-    cacheRead: u.cache_read_input_tokens ?? 0,
-    costUsd: (u.input_tokens * inPrice + (u.cache_read_input_tokens ?? 0) * inPrice * 0.1 + u.output_tokens * outPrice) / 1e6,
-  };
+  const u = result.usage;
+  // No usage (and no cost) when it runs on the student's subscription.
+  const usage: Usage | undefined = u
+    ? { ...u, costUsd: (u.input * inPrice + u.cacheRead * inPrice * 0.1 + u.output * outPrice) / 1e6 }
+    : undefined;
 
+  const stored = await storeProposal(topic.id, proposal, contentModel, validIds);
+  return { ...stored, usage };
+}
+
+
+/**
+ * Replaces a topic's proposal (subtopics and their concepts) with `proposal`.
+ * Fragment ids not in `validIds` are dropped. Used by the AI generator and by
+ * proposals imported from a file.
+ */
+export async function storeProposal(
+  topicId: number,
+  proposal: StructureProposal,
+  generatedWith: string,
+  validIds: Set<number>,
+): Promise<{ subtopics: number; concepts: number }> {
+  const db = getDb();
+  const [topic] = await db.select().from(topics).where(eq(topics.id, topicId));
+  const contentModel = generatedWith;
   // Replace previous proposal: subtopics (and their concepts via cascade) are rebuilt.
   await db.delete(topics).where(eq(topics.parentId, topic.id));
   await db.delete(concepts).where(eq(concepts.topicId, topic.id));
@@ -193,7 +195,52 @@ export async function generateTopicStructure(
     conceptCount += rows.length;
   }
 
-  return { subtopics: proposal.subtopics.length, concepts: conceptCount, usage };
+  return { subtopics: proposal.subtopics.length, concepts: conceptCount };
+}
+
+/** Validates a proposal file (same shape the AI returns) and stores it for `code`. */
+export async function importProposal(code: string, data: unknown, generatedWith: string) {
+  const proposal = StructureSchema.parse(data);
+  const db = getDb();
+  const [topic] = await db.select().from(topics).where(eq(topics.code, code));
+  if (!topic) throw new Error(`No existeix el tema ${code}`);
+  const docIds = (
+    await db.select({ id: topicSources.documentId }).from(topicSources).where(eq(topicSources.topicId, topic.id))
+  ).map((r) => r.id);
+  const ids = docIds.length
+    ? (await db.select({ id: chunks.id }).from(chunks).where(inArray(chunks.documentId, docIds))).map((r) => r.id)
+    : [];
+  return storeProposal(topic.id, proposal, generatedWith, new Set(ids));
+}
+
+/** Material of a topic's primary documents, formatted with fragment ids (as sent to the AI). */
+export async function topicMaterial(code: string): Promise<string> {
+  const db = getDb();
+  const [topic] = await db.select().from(topics).where(eq(topics.code, code));
+  if (!topic) throw new Error(`No existeix el tema ${code}`);
+  const sources = await db
+    .select({ documentId: topicSources.documentId })
+    .from(topicSources)
+    .where(and(eq(topicSources.topicId, topic.id), eq(topicSources.role, "primary")));
+  const parts = sources.length
+    ? await db
+        .select({ id: chunks.id, page: chunks.page, section: chunks.section, text: chunks.text, path: documents.path })
+        .from(chunks)
+        .innerJoin(documents, eq(documents.id, chunks.documentId))
+        .where(inArray(chunks.documentId, sources.map((s) => s.documentId)))
+        .orderBy(asc(documents.path), asc(chunks.ordinal))
+    : [];
+  return formatMaterial(parts);
+}
+
+function formatMaterial(parts: { id: number; page: number | null; section: string | null; text: string; path: string }[]) {
+  return parts
+    .map((p) => {
+      const where = p.page !== null ? `pàg. ${p.page}` : (p.section ?? "");
+      const doc = p.path.slice(p.path.lastIndexOf("/") + 1);
+      return `<fragment id="${p.id}" document="${doc}" lloc="${where}">\n${p.text}\n</fragment>`;
+    })
+    .join("\n");
 }
 
 /** Top-level topic codes in syllabus order. */

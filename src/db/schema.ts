@@ -1,6 +1,9 @@
 import {
+  boolean,
+  date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   serial,
@@ -119,4 +122,49 @@ export const concepts = pgTable(
     sourceChunkIds: integer("source_chunk_ids").array().notNull().default([]),
   },
   (t) => [index("concepts_topic_idx").on(t.topicId)],
+);
+
+/** AI review of a study plan: topic order, priorities and advice. */
+export type PlanAdvice = {
+  overview: string;
+  tips: string[];
+  topics: { code: string; priority: "alta" | "normal" | "baixa"; reason: string }[];
+};
+
+/** The student's study plan (single user for now: the latest row is the active plan). */
+export const studyPlans = pgTable("study_plans", {
+  id: serial("id").primaryKey(),
+  startDate: date("start_date", { mode: "string" }).notNull(),
+  examDate: date("exam_date", { mode: "string" }).notNull(),
+  hoursPerWeek: integer("hours_per_week").notNull(),
+  /** ISO weekdays the student studies (1 = Monday … 7 = Sunday). */
+  studyDays: integer("study_days").array().notNull(),
+  /** Topic codes in study order (AI order when available, syllabus order otherwise). */
+  topicOrder: text("topic_order").array().notNull().default([]),
+  advice: jsonb("advice").$type<PlanAdvice>(),
+  aiModel: text("ai_model"),
+  aiGeneratedAt: timestamp("ai_generated_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const sessionKind = pgEnum("session_kind", ["study", "review", "mock"]);
+
+/** One block of a study day: a topic to study or review, or a mock exam. */
+export const planSessions = pgTable(
+  "plan_sessions",
+  {
+    id: serial("id").primaryKey(),
+    planId: integer("plan_id")
+      .notNull()
+      .references(() => studyPlans.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    kind: sessionKind("kind").notNull(),
+    /** Null for mock exams. */
+    topicId: integer("topic_id").references(() => topics.id, { onDelete: "cascade" }),
+    minutes: integer("minutes").notNull(),
+    ordinal: integer("ordinal").notNull(),
+    done: boolean("done").notNull().default(false),
+  },
+  (t) => [index("plan_sessions_plan_day_idx").on(t.planId, t.day)],
 );

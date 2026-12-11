@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { ClaudeGate } from "./claude-gate";
 
 type Unit = {
   title: string;
@@ -39,6 +41,9 @@ const COMING = ["Professor virtual", "Xat per dubtes", "Tests per tema", "Simula
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-14 px-6 py-16 sm:py-24">
+      <Suspense fallback={null}>
+        <ClaudeGate />
+      </Suspense>
       <header className="flex flex-col gap-5">
         <p className="text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
           Oposició · Agents Rurals de Catalunya
@@ -49,8 +54,14 @@ export default function Home() {
           resol dubtes i et posa a prova.
         </p>
         <Link
-          href="/material"
+          href="/pla"
           className="w-fit rounded-full bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+        >
+          El meu pla d&apos;estudi →
+        </Link>
+        <Link
+          href="/material"
+          className="w-fit rounded-full border border-emerald-700 px-5 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
         >
           Veure el material carregat →
         </Link>

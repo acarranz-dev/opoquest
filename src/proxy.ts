@@ -6,6 +6,8 @@ import { NextResponse, type NextRequest } from "next/server";
  * study material is never exposed by accident. Open in local development when unset.
  */
 export function proxy(request: NextRequest) {
+  // Local mode runs on the student's own computer (localhost only): no password.
+  if (process.env.OPOQUEST_LOCAL === "1") return NextResponse.next();
   const password = process.env.APP_PASSWORD;
   if (!password) {
     if (process.env.NODE_ENV === "production") {

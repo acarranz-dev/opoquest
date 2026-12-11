@@ -46,3 +46,6 @@ next-env.d.ts
 # file-by-file plan lists personal document names
 /scripts/plan_organitzacio.json
 !.env.example
+
+# local-mode data (database and syllabus export with copyrighted text): never committed
+/dades/

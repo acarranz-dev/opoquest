@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { MODELS, type ModelId } from "@/lib/ai-models";
-import { linkClaude, saveModels, unlinkClaude, type ActionState } from "./actions";
+import { linkClaude, linkClaudeCode, saveModels, unlinkClaude, unlinkClaudeCode, type ActionState } from "./actions";
 
 function Feedback({ state }: { state: ActionState }) {
   if (!state) return null;
@@ -80,6 +80,28 @@ export function ModelsForm({ content, tutor }: { content: ModelId; tutor: ModelI
         {pending ? "Desant…" : "Desar models"}
       </button>
       <Feedback state={state} />
+    </form>
+  );
+}
+
+export function ClaudeCodeCheck({ linked }: { linked: boolean }) {
+  const [state, action, pending] = useActionState(linkClaudeCode, null);
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <button type="submit" disabled={pending} className={button}>
+        {pending ? "Comprovant (pot trigar uns segons)…" : linked ? "Tornar a comprovar" : "Comprovar i enllaçar"}
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+export function UnlinkClaudeCodeButton() {
+  return (
+    <form action={unlinkClaudeCode}>
+      <button type="submit" className="text-sm text-red-700 hover:underline dark:text-red-400">
+        Desenllaçar
+      </button>
     </form>
   );
 }
