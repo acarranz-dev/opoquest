@@ -17,7 +17,7 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 - [x] Crear la estructura inicial del proyecto (Next.js + Tailwind, portada)
 - [x] `.gitignore` (excluye `material/` y `_PERSONAL/`); `.env.example` cuando haya claves
 - [x] Verificar que el proyecto compila (`npm run build`)
-- [ ] Proyecto en Vercel enlazado y primera web publicada
+- [x] Proyecto en Vercel enlazado (despliega solo con cada push a `main`)
 - [ ] Probado por el usuario y aprobado
 
 ## Fase 1 — [Funcionalidad principal]
