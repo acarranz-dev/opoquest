@@ -86,6 +86,7 @@ plan, `CHECKLIST.md`.
 > no perderla dos veces.
 
 - ⚠️ La guía oficial completa (`01_TEMARI/00_GUIA_OFICIAL_COMPLETA`, 608 pág.) es la fuente principal del temario. Algunos temas tienen versión más nueva: Específica T02 (2025) y General T03 (2026); conviven en `oficial/`.
+- ⚠️ En `.vercelignore` las rutas sin `/` delante afectan a cualquier carpeta con ese nombre: `material/` excluía también `src/app/material/` (404 en producción). Usar `/material/`.
 - ⚠️ En Next 16 `middleware.ts` se llama `proxy.ts` (función `proxy`).
 - ⚠️ Next 16.5 viene con `cacheComponents` activado: toda página que lea la BD necesita un `<Suspense>` o un `loading.tsx` encima, o el build falla ("blocking-prerender-dynamic"). Leer `node_modules/next/dist/docs/` antes de usar APIs de Next.
 - ⚠️ 49 PDFs no tienen texto extraíble (marcados `needs_ocr`): casi todos psicotècnics (memoria, administratives, raonament), más `T06/apunts/Tema 6 PROTECCIÓ DELS ANIMALS 2.pdf` y una hoja de mates. Quedan para la fase de OCR.

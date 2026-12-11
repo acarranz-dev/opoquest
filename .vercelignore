@@ -1,4 +1,4 @@
-# never upload study material or personal documents
-material/
-_PERSONAL/
-scripts/plan_organitzacio.json
+# never upload study material or personal documents (root folders only)
+/material/
+/_PERSONAL/
+/scripts/plan_organitzacio.json
