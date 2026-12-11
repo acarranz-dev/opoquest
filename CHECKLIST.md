@@ -28,6 +28,7 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 - [x] Pantalla que lista documentos y deja ver sus fragmentos (`/material`, `/material/[id]`; compila, falta probar con datos)
 - [x] Psicotècnics: sin OCR; ficha del test aptitudinal + banco propio de preguntas
 - [x] Probado por el usuario y aprobado
+- [x] Web protegida con contraseña (`APP_PASSWORD`)
 
 ## Fase 2 — Estructura de temas
 
@@ -74,7 +75,7 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 
 ## Deuda técnica conocida (no olvidar)
 
-- [ ] **Seguridad**: validar todo lo que entra del usuario; no exponer claves
+- [ ] **Seguridad**: validar todo lo que entra del usuario; no exponer claves (web ya con contraseña)
 - [ ] **Copias / respaldo** de los datos, si el proyecto guarda datos
 - [ ] **Pruebas**: definir una forma mínima de comprobar que nada se rompe
 - [ ] **Errores**: qué ve el usuario cuando algo falla (mensajes claros, no

@@ -75,6 +75,7 @@ plan, `CHECKLIST.md`.
 - **2026-12-11** — El profesor usa el material completo del tema como contexto (con citas y caché), sin búsqueda vectorial al principio. Motivo: más simple y fiable; un tema cabe en el contexto.
 - **2026-12-11** — No se hace OCR de los psicotècnics escaneados (decisión del usuario). En su lugar: ficha de estructura del test aptitudinal (`material/01_TEMARI/PSICOTECNICS/00_ORIENTACIONS/estructura_test_aptitudinal.md`) y banco propio de 29 preguntas con solución (`material/03_DERIVATS/psicotecnics_propis/banc_psicotecnics.md`). Motivo: no existe modelo oficial gratuito; el material comercial no se puede copiar.
 - **2026-12-11** — Modelo de progreso del alumno aprobado (ver `docs/ARQUITECTURA.md` → "Cómo avanza el alumno"): motor de reglas decide el día a día, la IA enseña; estados de tema con repasos a 1/3/7/14/30 días; seguimiento por concepto; plan atado a fecha de examen. Prioridades del usuario: generar tests y ejercicios, repartir el temario en el tiempo, retener conceptos y fallos recurrentes. **El alumno siempre puede ajustar** lo que propone la app. Las fases se reordenan para poner los ejercicios primero.
+- **2026-12-11** — Toda la web va protegida con contraseña (HTTP Basic Auth en `src/proxy.ts`, variable `APP_PASSWORD` en Vercel production+preview y en `.env.local`). Si falta en producción, la web devuelve 503 (falla cerrada). Motivo: `/material` muestra el texto de apuntes con derechos de autor y la web era pública.
 - **2026-12-11** — Los documentos personales (`Papers`) van a `_PERSONAL/`, fuera del material: nunca en la app ni en git.
 
 ## Gotchas / particularidades técnicas
@@ -85,6 +86,7 @@ plan, `CHECKLIST.md`.
 > no perderla dos veces.
 
 - ⚠️ La guía oficial completa (`01_TEMARI/00_GUIA_OFICIAL_COMPLETA`, 608 pág.) es la fuente principal del temario. Algunos temas tienen versión más nueva: Específica T02 (2025) y General T03 (2026); conviven en `oficial/`.
+- ⚠️ En Next 16 `middleware.ts` se llama `proxy.ts` (función `proxy`).
 - ⚠️ Next 16.5 viene con `cacheComponents` activado: toda página que lea la BD necesita un `<Suspense>` o un `loading.tsx` encima, o el build falla ("blocking-prerender-dynamic"). Leer `node_modules/next/dist/docs/` antes de usar APIs de Next.
 - ⚠️ 49 PDFs no tienen texto extraíble (marcados `needs_ocr`): casi todos psicotècnics (memoria, administratives, raonament), más `T06/apunts/Tema 6 PROTECCIÓ DELS ANIMALS 2.pdf` y una hoja de mates. Quedan para la fase de OCR.
 - ⚠️ El material cargado son ~6,7 millones de caracteres (≈1,8 M tokens) en 5.966 fragmentos: útil para estimar costes de IA.
