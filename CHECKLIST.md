@@ -46,15 +46,19 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 ## Fase 3 — Ejercicios y tests (prioridad)
 
 - [ ] Importar exámenes reales (01/20, 01/24) con sus plantillas, ligados a temas y conceptos
-- [ ] Generar ejercicios por tema (test, completar, desarrollo, caso) con respuesta, explicación, fragmento y conceptos
-- [ ] Filtro de calidad automático + botón "reportar pregunta"
-- [ ] Hacer tests (por tema, concepto, mezclado) y guardar cada respuesta (acierto, tiempo, fecha)
+- [x] Generar preguntas tipo test por tema (4 opciones, explicación, fragmento y conceptos) desde `/tests/[id]`, por tandas de 10 que recorren el material del tema (`src/lib/exercises.ts`). Probado con PE-T09
+- [ ] Otros tipos de ejercicio (completar, desarrollo, caso)
+- [x] Botón "Aquesta pregunta està malament" (la pregunta no vuelve a salir)
+- [ ] Filtro de calidad automático (segunda revisión de la IA)
+- [x] Hacer tests por tema y guardar cada respuesta (acierto, tiempo, fecha) — `/tests`
+- [ ] Tests por concepto y mezclados
 - [ ] Probado por el usuario y aprobado
 
 ## Fase 4 — Conceptos y fallos recurrentes
 
-- [ ] Nivel por concepto y detección de fallos recurrentes
-- [ ] "Els meus errors" + test "solo mis errores"
+- [ ] Nivel por concepto
+- [x] Detección de fallos recurrentes por pregunta (fallada 2+ veces); los tests del tema repiten lo fallado (hasta 1/3 del test)
+- [x] "Els meus errors" (`/errors`) + test "solo mis errores" (global y por tema)
 - [ ] Refuerzo: más preguntas, más fáciles, con explicación; generación de nuevas desde los fallos
 - [ ] Probado por el usuario y aprobado
 

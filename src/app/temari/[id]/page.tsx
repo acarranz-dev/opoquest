@@ -43,6 +43,12 @@ export default async function TopicPage({ params }: PageProps<"/temari/[id]">) {
           {tree.generatedWith && <span className="text-xs text-foreground/50">generat amb {tree.generatedWith}</span>}
         </div>
         <p className="text-sm text-foreground/60">{tree.subject}</p>
+        <Link
+          href={`/tests/${id}`}
+          className="w-fit rounded-full bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+        >
+          Fer test d&apos;aquest tema →
+        </Link>
       </header>
 
       <TopicEditor initial={tree} refs={used} />

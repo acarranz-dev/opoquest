@@ -83,6 +83,8 @@ plan, `CHECKLIST.md`.
 - **2026-12-11** — Mientras no haya clave de API, la estructura de cada tema la genera Claude Code con la suscripción del usuario: `npm run estructura -- --dump CODI fitxer` saca el material, se escribe la propuesta en JSON y se carga con `--import CODI fitxer.json`. Mismo formato que la IA de la web.
 - **2026-12-11** — Plan de estudio (Fase 5) adelantado a los tests, a petición del usuario ("primero pondrá cuándo es el examen y debe preparar un plan de estudio"). Reparto de días con **reglas** (`src/lib/planner.ts`, gratis y fiable) y la **IA** decide orden + prioridad (alta/normal/baixa) de cada tema y escribe la estrategia (`src/lib/plan.ts`). Tablas `study_plans` (solo se guarda el último) y `plan_sessions`. Sin clave de API el plan se hace solo con reglas.
 - **2026-12-11** — Los documentos personales (`Papers`) van a `_PERSONAL/`, fuera del material: nunca en la app ni en git.
+- **2026-12-12** — El alumno pide que **su copia local (Windows) sea la principal** y que Claude haga de tutor: se construyen aquí los tests por tema, los fallos recurrentes y (después) el chat tutor. Aún sin commit/push.
+- **2026-12-12** — Tests: preguntas tipo test de 4 opciones generadas por la IA por tandas de 10 (`src/lib/exercises.ts`), sin esperar a la estructura de conceptos (se etiquetan con conceptos si existen). Cada tanda lee ~40.000 caracteres del material, empezando por el primer fragmento que aún no tiene preguntas, para recorrer todo el tema. Tablas `exercises` y `attempts`. **Fallo recurrente** = pregunta fallada 2+ veces y fallada la última vez; un error sale de la lista al acertarlo. Un test de tema incluye hasta 1/3 de preguntas falladas, luego nuevas, luego las respondidas hace más tiempo. Motivo: pedido del usuario; simple y probable.
 
 ## Gotchas / particularidades técnicas
 
@@ -105,6 +107,9 @@ plan, `CHECKLIST.md`.
 - ⚠️ La ingesta tarda ~2 min contra la BD (~75 s en seco) en procesar todo; si un archivo no cambia (mismo sha256) no se reprocesa.
 - ⚠️ Los exámenes de la convocatoria 02/09 son de **agent major** (otra categoría), no de escala básica.
 - ⚠️ `material/` pesa ~507 MB de PDFs: no debe ir a git (añadir a `.gitignore` cuando se inicialice el repo).
+- ⚠️ `OpoQuest.bat` solo recompila si cambia el commit (`git pull`): con cambios locales sin commit hay que hacer `npm run build` a mano (con `OPOQUEST_LOCAL=1`) con la app cerrada.
+- ⚠️ PGlite admite un solo proceso: no abrir `dades/db` (scripts, migraciones) mientras la app está abierta.
+- ⚠️ Si se carga `temari.json.gz` sobre una BD con temas, hay que vaciar antes los temas; eso borra en cascada las preguntas y respuestas (`exercises`, `attempts`): exportarlas antes.
 
 ## Deuda conocida
 
