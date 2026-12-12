@@ -94,6 +94,7 @@ Plan de construcción por fases. Marcar `[x]` al completar y commitear.
 - [ ] **Seguridad**: validar todo lo que entra del usuario; no exponer claves (web ya con contraseña)
 - [ ] **Copias / respaldo** de los datos, si el proyecto guarda datos
 - [ ] **Pruebas**: definir una forma mínima de comprobar que nada se rompe
+      (prompt de revisión externa en Factory: `docs/PROMPT_FACTORY.md`, pendiente de pasar)
 - [ ] **Errores**: qué ve el usuario cuando algo falla (mensajes claros, no
       pantallas en blanco)
 - [ ] [Otra deuda detectada durante el desarrollo]
